@@ -1,10 +1,11 @@
 // Service worker de la PWA Le Pendu. Incrémenter la version lors d'une mise à jour.
-const CACHE = 'jeu-du-pendu-v3';
+const CACHE = 'jeu-du-pendu-v4';
 const FILES = [
   './pendu.html',
   './mots-1.js',
   './mots-2.js',
   './categories.js',
+  './photos.js',
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
@@ -34,6 +35,19 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (request.destination === 'image' && ['upload.wikimedia.org','thumb.wikimedia.org'].includes(url.hostname) && url.pathname.includes('/commons/thumb/')) {
+    event.respondWith((async()=>{
+      const photos=await caches.open('pendu-photos-v1');
+      const cached=await photos.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      if(response.ok && response.headers.get('content-type')?.startsWith('image/')){
+        try{await photos.put(request,response.clone())}catch{}
+      }
+      return response;
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate' && url.pathname === new URL(GAME).pathname) {
     // Réseau en priorité pour les nouvelles versions, puis cache hors connexion.
