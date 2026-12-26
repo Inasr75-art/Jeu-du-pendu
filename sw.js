@@ -1,5 +1,5 @@
 // Service worker de la PWA Le Pendu. Incrémenter la version lors d'une mise à jour.
-const CACHE = 'jeu-du-pendu-v1';
+const CACHE = 'jeu-du-pendu-v2';
 const FILES = [
   './pendu.html',
   './manifest.json',
